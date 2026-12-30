@@ -1,46 +1,1036 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Calculadora comercial Yoigo: presupuestos Pack Digital Pro y Oferta Particular">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Calculadora Comercial Yoigo</title>
+  <!-- Tailwind CSS (no bloqueante, con estilos base propios para renderizado inmediato) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
-    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#21172a;background:#f5f2f7;--pink:#ff2a7f;--purple:#8e1b7e;--dark:#331b75}*{box-sizing:border-box}body{margin:0}.top{background:linear-gradient(90deg,var(--pink),var(--purple) 52%,var(--dark));color:white;padding:18px max(20px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.brand{font-size:1.35rem;font-weight:850}.credit{font-size:.75rem;font-weight:700;opacity:.9}.controls{display:flex;gap:8px;flex-wrap:wrap}button,select{font:inherit}button{cursor:pointer}.controls button,.card,.action{border:0;border-radius:10px;padding:10px 14px;font-weight:700}.controls button{background:#ffffff30;color:white}.controls button.active{background:white;color:var(--dark)}main{max-width:1100px;margin:24px auto;padding:0 18px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:20px}.panel,.summary{background:white;border:1px solid #e8dfed;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 3px 14px #331b750d}h2{font-size:1rem;color:var(--dark);margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.card{background:#fff;border:2px solid #e5e0e8;color:#241a2d;text-align:left}.card.active{background:#fdf2f8;border-color:var(--purple)}.price{font-size:1.12rem;font-weight:850;color:var(--dark);display:block;margin-top:8px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eee}.row:last-child{border:0}.stepper{display:flex;align-items:center;gap:10px}.stepper button{width:34px;height:34px;border:0;border-radius:8px;background:var(--dark);color:white;font-size:1.1rem}.switch{width:20px;height:20px;accent-color:var(--pink)}.summary{position:sticky;top:16px;padding:0;overflow:hidden}.summary header{background:linear-gradient(90deg,var(--pink),var(--dark));color:white;padding:16px 18px}.summary-body{padding:18px}.total{background:#fdf2f8;padding:16px;border-radius:12px;color:var(--dark)}.total strong{font-size:2rem}.muted{color:#716a78;font-size:.84rem}.action{width:100%;margin-top:12px;background:var(--pink);color:white;padding:13px}.reset{background:#eee;color:#423a48}.note{font-size:.86rem;color:#625b69;line-height:1.5}footer{max-width:1100px;margin:12px auto 28px;padding:14px 18px;border-top:1px solid #ddd;color:#605968;font-size:.8rem} @media(max-width:760px){main{grid-template-columns:1fr}.summary{position:static}.top{padding:16px 18px}}
+    :root {
+      --yoigo-magenta: #FF2A7F;
+      --yoigo-purple: #8E1B7E;
+      --yoigo-dark: #331B75;
+      --bg-surface: #f4f1f7;
+      --text-main: #1c1624;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 2rem;
+    }
+    .yoigo-gradient {
+      background: linear-gradient(90deg, #FF2A7F 0%, #8E1B7E 52%, #331B75 100%);
+    }
+    .card-active {
+      border-color: #8E1B7E !important;
+      background-color: #fdf2f8 !important;
+      box-shadow: 0 6px 18px -4px rgba(142, 27, 126, 0.24);
+    }
+    .tax-btn-active {
+      background-color: #ffffff !important;
+      color: #331B75 !important;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+    .tax-btn-inactive {
+      background-color: transparent !important;
+      color: rgba(255, 255, 255, 0.9) !important;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-animate {
+      animation: fadeUp 0.25s ease-out forwards;
+    }
   </style>
 </head>
-<body>
-  <header class="top">
-    <div><div class="brand">yoigo · Calculadora Comercial</div><div class="credit">DEVELOPER: Felix Aiquipa - CENTROS EXTERNOS</div></div>
-    <div class="controls" aria-label="Configuración"><button id="iva" class="active" type="button">IVA (21%)</button><button id="igic" type="button">IGIC (7% Canarias)</button></div>
-    <div class="controls"><button id="pro" class="active" type="button">Pack Digital Pro</button><button id="particular" type="button">Oferta Particular</button></div>
-  </header>
-  <main>
-    <div>
-      <section class="panel"><h2>1 · Operador de origen</h2><div class="grid" id="groups"></div><p class="note">Pack Digital Pro 1GB a precio de 600MB. Sin opción de Alta Nueva.</p></section>
-      <section class="panel"><h2 id="packages-title">2 · Tarifa base</h2><div class="grid" id="packages"></div></section>
-      <section class="panel"><h2>3 · Líneas y servicios adicionales</h2><div id="addons"></div></section>
+<body class="min-h-screen flex flex-col antialiased pb-8">
+
+  <!-- CABECERA CON LOGO OFICIAL YOIGO, SELECTOR FISCAL Y CRÉDITOS -->
+  <header class="yoigo-gradient text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
+      <!-- Logo SVG inline Yoigo + Créditos -->
+      <div class="flex items-center gap-3.5 w-full lg:w-auto justify-between lg:justify-start">
+        <div class="flex items-center gap-3">
+          <div class="bg-white rounded-2xl px-4 py-1.5 shadow-md flex items-center justify-center shrink-0">
+            <svg width="104" height="32" viewBox="0 0 180 54" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo oficial yoigo">
+              <defs>
+                <linearGradient id="yoigoLogoGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+                  <stop offset="0%" stop-color="#FF2A7F" />
+                  <stop offset="50%" stop-color="#8E1B7E" />
+                  <stop offset="100%" stop-color="#331B75" />
+                </linearGradient>
+              </defs>
+              <text
+                x="4"
+                y="41"
+                font-family="'Inter', 'Arial Rounded MT Bold', sans-serif"
+                font-weight="900"
+                font-size="48"
+                letter-spacing="-2.5"
+                fill="url(#yoigoLogoGrad)"
+              >yoigo</text>
+            </svg>
+          </div>
+          <div class="border-l border-white/25 pl-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-sm sm:text-base font-bold leading-tight tracking-tight">Calculadora Comercial Yoigo</h1>
+              <span id="header-tax-badge" class="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-extrabold uppercase tracking-wide">IVA (21%)</span>
+            </div>
+            <p class="mt-0.5 text-[10px] sm:text-[11px] font-extrabold tracking-wide text-pink-100">
+              DEVELOPER: Felix Aiquipa - CENTROS EXTERNOS
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controles superiores: Régimen Fiscal (IVA / IGIC) + Segmento -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+        <!-- Selector de Régimen Fiscal -->
+        <div class="flex items-center bg-black/30 p-1 rounded-xl border border-white/20" role="group" aria-label="Régimen fiscal">
+          <button
+            id="tax-iva"
+            type="button"
+            onclick="setTaxMode('IVA')"
+            class="tax-btn-active flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-black tracking-wide transition-all cursor-pointer"
+          >
+            IVA (21%)
+          </button>
+          <button
+            id="tax-igic"
+            type="button"
+            onclick="setTaxMode('IGIC')"
+            class="tax-btn-inactive flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-black tracking-wide transition-all cursor-pointer"
+          >
+            IGIC (7% Canarias)
+          </button>
+        </div>
+
+        <!-- Selector de Segmento -->
+        <div class="flex bg-black/25 p-1 rounded-xl backdrop-blur-sm">
+          <button
+            id="tab-pro"
+            type="button"
+            onclick="setSegment('pro')"
+            class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-200 bg-white text-[#331B75] shadow-sm cursor-pointer"
+          >
+            Pack Digital Pro
+          </button>
+          <button
+            id="tab-particular"
+            type="button"
+            onclick="setSegment('particular')"
+            class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-200 text-white/90 hover:text-white cursor-pointer"
+          >
+            Oferta Particular
+          </button>
+        </div>
+      </div>
     </div>
-    <aside class="summary"><header><strong>Resumen de cotización</strong><div id="subtitle" class="muted" style="color:#fff">Pack Digital Pro · IVA (21%)</div></header><div class="summary-body"><div id="items"></div><div class="total"><div id="total-label">3 primeros meses</div><strong id="total">49,61 €</strong><div class="muted" id="base"></div><div id="later-wrap" style="margin-top:10px">Desde el 4.º mes: <b id="later"></b></div></div><button class="action" id="copy" type="button">✨ Copiar presupuesto para WhatsApp</button><button class="action reset" id="reset" type="button">Reiniciar</button></div></aside>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex-1 w-full">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- COLUMNA IZQUIERDA (8/12) -->
+      <div class="lg:col-span-8 space-y-5">
+
+        <!-- ============================================== -->
+        <!-- SECCIÓN 1: PACK DIGITAL PRO                    -->
+        <!-- ============================================== -->
+        <div id="section-pro" class="space-y-5">
+
+          <!-- Paso 1: Selector visual de Operador de Origen con Logos SVG -->
+          <section class="bg-white rounded-2xl p-5 shadow-sm border border-purple-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="text-sm font-extrabold uppercase tracking-wider text-[#331B75] flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-[#F7F0F9] text-[#331B75] flex items-center justify-center text-xs">1</span>
+                Operador de Origen (Grupo)
+              </h2>
+              <span id="tax-hierarchy-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-pink-50 text-[#FF2A7F] border border-pink-200">
+                CON IVA (21%) arriba • SIN IMPUESTO abajo
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <!-- Grupo Orange / Movistar -->
+              <button
+                type="button"
+                id="btn-group-orange_movistar"
+                onclick="setProGroup('orange_movistar')"
+                class="card-active text-left p-4 rounded-xl border-2 transition-all duration-150 flex flex-col justify-between cursor-pointer"
+              >
+                <div class="flex items-center gap-2 mb-2.5">
+                  <span class="inline-flex items-center justify-center bg-[#FF7900] text-white font-black text-xs px-2.5 py-1 rounded-lg shadow-sm">
+                    orange
+                  </span>
+                  <span class="inline-flex items-center gap-1 bg-[#019DF4]/10 text-[#019DF4] font-extrabold text-xs px-2.5 py-1 rounded-lg border border-[#019DF4]/25">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm3.8 13.6c-.9.9-2.2 1.4-3.8 1.4s-2.9-.5-3.8-1.4c-.4-.4-.4-1 0-1.4.4-.4 1-.4 1.4 0 .5.5 1.3.8 2.4.8s1.9-.3 2.4-.8c.4-.4 1-.4 1.4 0 .4.4.4 1 0 1.4z"/>
+                    </svg>
+                    Movistar
+                  </span>
+                </div>
+                <div class="font-bold text-slate-900 text-sm">Grupo Orange / Movistar</div>
+                <div id="preview-orange" class="text-[11px] text-slate-500 mt-0.5">Desde 49,61 € (1-3m)</div>
+              </button>
+
+              <!-- Grupo Vodafone / DIGI -->
+              <button
+                type="button"
+                id="btn-group-vodafone_digi"
+                onclick="setProGroup('vodafone_digi')"
+                class="text-left p-4 rounded-xl border-2 border-slate-200 hover:border-purple-300 bg-white transition-all duration-150 flex flex-col justify-between cursor-pointer"
+              >
+                <div class="flex items-center gap-2 mb-2.5">
+                  <span class="inline-flex items-center gap-1 bg-[#E60000] text-white font-extrabold text-xs px-2.5 py-1 rounded-lg shadow-sm">
+                    <span class="w-2.5 h-2.5 rounded-full border-2 border-white inline-block"></span>
+                    vodafone
+                  </span>
+                  <span class="inline-flex items-center bg-[#0055FF]/10 text-[#0055FF] font-black text-xs px-2.5 py-1 rounded-lg border border-[#0055FF]/25 tracking-tight">
+                    DIGI
+                  </span>
+                </div>
+                <div class="font-bold text-slate-900 text-sm">Grupo Vodafone / DIGI</div>
+                <div id="preview-vodafone" class="text-[11px] text-slate-500 mt-0.5">Desde 54,45 € (1-3m)</div>
+              </button>
+
+              <!-- Otros / MásMóvil -->
+              <button
+                type="button"
+                id="btn-group-otros"
+                onclick="setProGroup('otros')"
+                class="text-left p-4 rounded-xl border-2 border-slate-200 hover:border-purple-300 bg-white transition-all duration-150 flex flex-col justify-between cursor-pointer"
+              >
+                <div class="flex items-center gap-2 mb-2.5">
+                  <span class="inline-flex items-center bg-[#FFE600] text-[#0D0D0D] font-black text-xs px-2.5 py-1 rounded-lg shadow-sm">
+                    MÁSMÓVIL
+                  </span>
+                  <span class="inline-flex items-center bg-slate-100 text-slate-700 font-bold text-[11px] px-2 py-1 rounded-lg">
+                    Otros
+                  </span>
+                </div>
+                <div class="font-bold text-slate-900 text-sm">Otros / MásMóvil</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Dto. exclusivo -13 € base</div>
+              </button>
+            </div>
+
+            <div id="pro-group-note" class="mt-3.5 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 text-xs flex items-start gap-2">
+              <svg class="w-4 h-4 shrink-0 mt-0.5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+              <span>
+                <strong>Pack Digital Pro 1GB (a precio de 600MB):</strong> Considerar este importe si solo le dan Fibra de 600 MB. Sin opción de Alta Nueva.
+              </span>
+            </div>
+          </section>
+
+          <!-- Paso 2: Tarifa Base (2 a 5 líneas) -->
+          <section class="bg-white rounded-2xl p-5 shadow-sm border border-purple-100">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-[#331B75] flex items-center gap-2 mb-4">
+              <span class="w-6 h-6 rounded-full bg-[#F7F0F9] text-[#331B75] flex items-center justify-center text-xs">2</span>
+              Tarifa Base (Sin Plataforma • TV/Deco: NO)
+            </h2>
+            <div id="pro-base-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </section>
+
+          <!-- Paso 3: Líneas y Fibra Adicionales -->
+          <section class="bg-white rounded-2xl p-5 shadow-sm border border-purple-100">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-[#331B75] flex items-center gap-2 mb-4">
+              <span class="w-6 h-6 rounded-full bg-[#F7F0F9] text-[#331B75] flex items-center justify-center text-xs">3</span>
+              Líneas y Fibra Adicionales
+            </h2>
+
+            <div class="space-y-3">
+              <!-- Fibra 500MB Multi Sede -->
+              <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 cursor-pointer hover:border-purple-300 transition">
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">Fibra 500MB Multi Sede</div>
+                  <div id="pro-multisede-tax" class="text-base font-black text-[#331B75] leading-tight mt-0.5">+30,00 € <span class="text-[11px] font-bold text-[#FF2A7F]">CON IVA</span></div>
+                  <div id="pro-multisede-base" class="text-[11px] text-slate-500">+24,79 € sin impuesto</div>
+                </div>
+                <div class="relative inline-flex items-center">
+                  <input type="checkbox" id="pro-multisede" onchange="updateUI()" class="sr-only peer" />
+                  <div class="w-12 h-7 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-[#FF2A7F]"></div>
+                </div>
+              </label>
+
+              <!-- Líneas adicionales (hasta la 7ma) -->
+              <div class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">Líneas adicionales (hasta la 7ª)</div>
+                  <div id="pro-lines7-tax" class="text-base font-black text-[#331B75] leading-tight mt-0.5">+9,00 € <span class="text-[11px] font-bold text-[#FF2A7F]">CON IVA /lín.</span></div>
+                  <div id="pro-lines7-base" class="text-[11px] text-slate-500">+7,44 € sin impuesto por línea</div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <button type="button" onclick="adjustCounter('proLinesTo7', -1)" class="w-9 h-9 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-lg hover:bg-slate-100 active:scale-95 transition cursor-pointer">-</button>
+                  <span id="val-proLinesTo7" class="w-6 text-center font-extrabold text-[#331B75] text-base">0</span>
+                  <button type="button" onclick="adjustCounter('proLinesTo7', 1)" class="w-9 h-9 rounded-lg bg-[#331B75] text-white font-bold text-lg hover:opacity-90 active:scale-95 transition cursor-pointer">+</button>
+                </div>
+              </div>
+
+              <!-- Líneas adicionales (después de la 7ma) -->
+              <div class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">Líneas adicionales (después de la 7ª)</div>
+                  <div id="pro-linesOver7-tax" class="text-base font-black text-[#331B75] leading-tight mt-0.5">+16,00 € <span class="text-[11px] font-bold text-[#FF2A7F]">CON IVA /lín.</span></div>
+                  <div id="pro-linesOver7-base" class="text-[11px] text-slate-500">+13,22 € sin impuesto por línea</div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <button type="button" onclick="adjustCounter('proLinesOver7', -1)" class="w-9 h-9 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-lg hover:bg-slate-100 active:scale-95 transition cursor-pointer">-</button>
+                  <span id="val-proLinesOver7" class="w-6 text-center font-extrabold text-[#331B75] text-base">0</span>
+                  <button type="button" onclick="adjustCounter('proLinesOver7', 1)" class="w-9 h-9 rounded-lg bg-[#331B75] text-white font-bold text-lg hover:opacity-90 active:scale-95 transition cursor-pointer">+</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Paso 4: Plataformas SVA -->
+          <section class="bg-white rounded-2xl p-5 shadow-sm border border-purple-100">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-[#331B75] flex items-center gap-2 mb-4">
+              <span class="w-6 h-6 rounded-full bg-[#F7F0F9] text-[#331B75] flex items-center justify-center text-xs">4</span>
+              Plataformas Digitales / SVA
+            </h2>
+            <div id="pro-sva-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          </section>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SECCIÓN 2: OFERTA PARTICULAR                  -->
+        <!-- ============================================== -->
+        <div id="section-particular" class="space-y-5 hidden">
+          <section class="bg-white rounded-2xl p-5 shadow-sm border border-purple-100">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-[#331B75] flex items-center gap-2 mb-4">
+              <span class="w-6 h-6 rounded-full bg-[#F7F0F9] text-[#331B75] flex items-center justify-center text-xs">1</span>
+              Operador de origen del cliente
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                id="btn-part-digi"
+                onclick="setPartOrigin('digi')"
+                class="card-active text-left p-4 rounded-xl border-2 transition-all duration-150 flex items-center justify-between cursor-pointer"
+              >
+                <div class="flex items-center gap-2.5">
+                  <span class="inline-flex items-center bg-[#0055FF] text-white font-black text-xs px-2.5 py-1 rounded-lg">DIGI</span>
+                  <div>
+                    <div class="font-bold text-slate-900 text-sm">Viene de DIGI</div>
+                    <div class="text-xs text-slate-500">Portabilidad residencial</div>
+                  </div>
+                </div>
+                <span id="part-digi-badge" class="shrink-0 ml-2 px-2.5 py-1 rounded-lg bg-[#FF2A7F] text-white text-xs font-extrabold">Desde 25,00 €</span>
+              </button>
+
+              <button
+                type="button"
+                id="btn-part-otros"
+                onclick="setPartOrigin('otros')"
+                class="text-left p-4 rounded-xl border-2 border-slate-200 hover:border-purple-300 bg-white transition-all duration-150 flex items-center justify-between cursor-pointer"
+              >
+                <div class="flex items-center gap-2.5">
+                  <span class="inline-flex items-center bg-slate-800 text-white font-black text-xs px-2.5 py-1 rounded-lg">OTROS</span>
+                  <div>
+                    <div class="font-bold text-slate-900 text-sm">Otros Operadores</div>
+                    <div class="text-xs text-slate-500">Yoigo TV + 1 OTT</div>
+                  </div>
+                </div>
+                <span id="part-otros-badge" class="shrink-0 ml-2 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">45,00 €</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="bg-white rounded-2xl p-5 shadow-sm border border-purple-100">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-[#331B75] flex items-center gap-2 mb-4">
+              <span class="w-6 h-6 rounded-full bg-[#F7F0F9] text-[#331B75] flex items-center justify-center text-xs">2</span>
+              Paquete Base
+            </h2>
+            <div id="part-base-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+          </section>
+
+          <section class="bg-white rounded-2xl p-5 shadow-sm border border-purple-100">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-[#331B75] flex items-center gap-2 mb-4">
+              <span class="w-6 h-6 rounded-full bg-[#F7F0F9] text-[#331B75] flex items-center justify-center text-xs">3</span>
+              Líneas y Plataformas Adicionales
+            </h2>
+            <div id="part-addons-container" class="space-y-3"></div>
+          </section>
+        </div>
+
+      </div>
+
+      <!-- COLUMNA DERECHA: RESUMEN STICKY (4/12) -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-24">
+        <div class="bg-white rounded-2xl shadow-md border border-purple-100 overflow-hidden">
+          <div class="yoigo-gradient text-white px-5 py-4 flex items-center justify-between">
+            <div>
+              <h3 class="font-extrabold text-base tracking-tight">Resumen de Cotización</h3>
+              <p id="summary-subtitle" class="text-xs text-white/90 font-medium">Pack Digital Pro • IVA (21%)</p>
+            </div>
+            <button
+              type="button"
+              onclick="resetCalculator()"
+              title="Reiniciar cotización"
+              class="p-2 rounded-lg bg-white/15 hover:bg-white/25 transition text-white cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="p-5">
+            <ul id="summary-items" class="space-y-2.5 text-sm border-b border-slate-100 pb-4 mb-4"></ul>
+
+            <!-- Totales Pack Digital Pro -->
+            <div id="totals-pro" class="space-y-3">
+              <div class="bg-pink-50 border border-pink-200/80 rounded-xl p-4">
+                <div id="label-pro-m3" class="text-xs font-extrabold uppercase tracking-wider text-[#FF2A7F]">3 Primeros Meses (CON IVA 21%)</div>
+                <div class="flex items-baseline justify-between mt-1">
+                  <span id="price-pro-m3-tax" class="text-3xl font-black text-[#331B75]">49,61 €</span>
+                  <span class="text-xs font-semibold text-slate-500">/mes</span>
+                </div>
+                <div class="text-xs text-slate-500 mt-1">
+                  Sin impuesto (base): <span id="price-pro-m3-base" class="font-bold text-slate-700">41,00 €</span> /mes
+                </div>
+              </div>
+
+              <div class="bg-purple-50 border border-purple-100 rounded-xl p-4">
+                <div id="label-pro-m4" class="text-xs font-extrabold uppercase tracking-wider text-[#331B75]">4to Mes en Adelante (CON IVA 21%)</div>
+                <div class="flex items-baseline justify-between mt-1">
+                  <span id="price-pro-m4-tax" class="text-2xl font-black text-slate-900">64,41 €</span>
+                  <span class="text-xs font-semibold text-slate-500">/mes</span>
+                </div>
+                <div class="text-xs text-slate-500 mt-1">
+                  Sin impuesto (base): <span id="price-pro-m4-base" class="font-bold text-slate-700">53,23 €</span> /mes
+                </div>
+              </div>
+            </div>
+
+            <!-- Totales Oferta Particular -->
+            <div id="totals-particular" class="hidden space-y-3">
+              <div class="bg-pink-50 border border-pink-200/80 rounded-xl p-4">
+                <div id="label-part-total" class="text-xs font-extrabold uppercase tracking-wider text-[#FF2A7F]">Total Mensual (CON IVA 21%)</div>
+                <div class="flex items-baseline justify-between mt-1">
+                  <span id="price-part-tax" class="text-3xl font-black text-[#331B75]">25,00 €</span>
+                  <span class="text-xs font-semibold text-slate-500">/mes</span>
+                </div>
+                <div class="text-xs text-slate-500 mt-1">
+                  Sin impuesto (base): <span id="price-part-base" class="font-bold text-slate-700">20,66 €</span> /mes
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-5 space-y-2.5">
+              <button
+                type="button"
+                onclick="copyWhatsApp()"
+                class="w-full py-3.5 px-4 rounded-xl bg-[#FF2A7F] hover:bg-[#D61868] text-white font-bold text-sm shadow-md shadow-pink-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer"
+              >
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M20.52 3.48A11.87 11.87 0 0012.05 0C5.49 0 .16 5.33.16 11.89c0 2.1.55 4.14 1.6 5.95L0 24l6.33-1.66a11.86 11.86 0 005.72 1.46h.01c6.55 0 11.88-5.33 11.88-11.89 0-3.17-1.24-6.16-3.42-8.43zm-8.47 18.3h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.76.98 1-3.66-.24-.38a9.86 9.86 0 01-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 012.89 7c0 5.45-4.44 9.88-9.88 9.88zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+                </svg>
+                Copiar Presupuesto para WhatsApp
+              </button>
+
+              <button
+                type="button"
+                onclick="resetCalculator()"
+                class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition cursor-pointer"
+              >
+                Reiniciar
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
   </main>
-  <footer>Calculadora Comercial Yoigo · Cotización rápida · Compatible con caracteres y símbolos Unicode (UTF-8).</footer>
-<script>
-'use strict';
-const RATE={IVA:1.21,IGIC:1.07};
-const groups={orange:{name:'Grupo Orange / Movistar',m3:[49.61,58.61,67.61,76.62],m4:[64.41,73.41,82.41,91.42]},vodafone:{name:'Grupo Vodafone / DIGI',m3:[54.45,63.50,72.58,81.65],m4:[69.25,78.30,87.38,96.45]},otros:{name:'Otros / MásMóvil',m3:[49.61,58.61,67.61,76.62],m4:[64.41,73.41,82.41,91.42]}};
-const pkgs={digi:[['Fibra 600MB + 1 línea',25],['Fibra 600MB + 2 líneas',31],['Fibra 600MB + 1 línea + 1 OTT',31]],otros:[['Fibra 600MB + 2 líneas + Yoigo TV + 1 OTT',45]]};
-const state={tax:'IVA',segment:'pro',group:'orange',pkg:0,multi:false,lines:0,ott:0,tv:false};
-const $=id=>document.getElementById(id), euro=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(n), price=n=>n/RATE.IVA*RATE[state.tax];
-function button(text,active,fn){const b=document.createElement('button');b.type='button';b.className='card'+(active?' active':'');b.textContent=text;b.onclick=fn;return b}
-function render(){ $('iva').classList.toggle('active',state.tax==='IVA');$('igic').classList.toggle('active',state.tax==='IGIC');$('pro').classList.toggle('active',state.segment==='pro');$('particular').classList.toggle('active',state.segment==='particular');$('groups').replaceChildren();$('groups').hidden=state.segment!=='pro';
- Object.entries(groups).forEach(([key,g])=>$('groups').append(button(g.name,state.group===key,()=>{state.group=key;state.pkg=0;render()})));
- const packages=state.segment==='pro'?groups[state.group].m3.map((v,i)=>[`${i+2} líneas + Fibra 1GB + Fijo`,v,groups[state.group].m4[i]]):pkgs[state.group==='orange'?'digi':'otros'];
- $('packages-title').textContent=state.segment==='pro'?'2 · Tarifa base (sin TV/Deco)':'2 · Paquete base';$('packages').replaceChildren();packages.forEach((p,i)=>{const b=button(p[0],state.pkg===i,()=>{state.pkg=i;render()});b.insertAdjacentHTML('beforeend',`<span class="price">${euro(price(p[1]))}</span><small>con ${state.tax}</small>`);$('packages').append(b)});state._package=packages[state.pkg]||packages[0];
- const addon=(label,unit,key,type='count')=>{const row=document.createElement('div');row.className='row';const text=document.createElement('span');text.textContent=`${label} · ${euro(price(unit))} / mes`;row.append(text);if(type==='toggle'){const input=document.createElement('input');input.type='checkbox';input.className='switch';input.checked=state[key];input.setAttribute('aria-label',label);input.onchange=()=>{state[key]=input.checked;render()};row.append(input)}else{const controls=document.createElement('span');controls.className='stepper';const minus=document.createElement('button'),value=document.createElement('b'),plus=document.createElement('button');minus.textContent='−';plus.textContent='+';value.textContent=state[key];minus.onclick=()=>{state[key]=Math.max(0,state[key]-1);render()};plus.onclick=()=>{state[key]++;render()};controls.append(minus,value,plus);row.append(controls)}return row};
- $('addons').replaceChildren();if(state.segment==='pro')$('addons').append(addon('Fibra 500MB Multi Sede',30,'multi','toggle'),addon('Línea adicional (hasta 7.ª)',9,'lines'));$('addons').append(addon('Plataforma digital (OTT)',6,'ott'));if(state.segment==='particular')$('addons').append(addon('Yoigo TV',6,'tv','toggle'));
- let base=state._package[1]/RATE.IVA,later=state._package[2]?state._package[2]/RATE.IVA:0;let extras=state.segment==='pro'?(state.multi?30/RATE.IVA:0)+state.lines*9/RATE.IVA+state.ott*6/RATE.IVA:state.ott*6/RATE.IVA+(state.tv?6/RATE.IVA:0);base+=extras;later+=extras;$('subtitle').textContent=`${state.segment==='pro'?'Pack Digital Pro':'Oferta Particular'} · ${state.tax}`;$('total-label').textContent=state.segment==='pro'?`3 primeros meses · con ${state.tax}`:`Total mensual · con ${state.tax}`;$('total').textContent=euro(base*RATE[state.tax]);$('base').textContent=`Sin impuesto: ${euro(base)} /mes`;$('later-wrap').hidden=state.segment!=='pro';$('later').textContent=euro(later*RATE[state.tax]);
- const items=[state._package[0]];if(state.multi)items.push('Fibra 500MB Multi Sede');if(state.lines)items.push(`${state.lines} × Línea adicional`);if(state.ott)items.push(`${state.ott} × Plataforma OTT`);if(state.tv)items.push('Yoigo TV');$('items').innerHTML=items.map(x=>`<div class="row"><span>${x}</span><span>${euro(0)}</span></div>`).join('');}
-$('iva').onclick=()=>{state.tax='IVA';render()};$('igic').onclick=()=>{state.tax='IGIC';render()};$('pro').onclick=()=>{state.segment='pro';render()};$('particular').onclick=()=>{state.segment='particular';render()};$('reset').onclick=()=>{Object.assign(state,{segment:'pro',group:'orange',pkg:0,multi:false,lines:0,ott:0,tv:false});render()};$('copy').onclick=async()=>{const text=`✨ PRESUPUESTO YOIGO · ${state.tax}\n${state._package[0]}\nTotal mensual: ${$('total').textContent}\nSin impuesto: ${$('base').textContent}`;try{await navigator.clipboard.writeText(text);$('copy').textContent='¡Presupuesto copiado!'}catch(error){const area=document.createElement('textarea');area.value=text;document.body.append(area);area.select();document.execCommand('copy');area.remove();$('copy').textContent='¡Presupuesto copiado!'}setTimeout(()=>$('copy').textContent='✨ Copiar presupuesto para WhatsApp',1800)};render();
-</script>
+
+  <!-- PIE DE PÁGINA CON CRÉDITOS -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 pt-5 border-t border-purple-200/70 w-full">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="font-semibold text-[#331B75]">
+        Calculadora Comercial Yoigo • Cotización rápida
+      </div>
+      <div class="px-3.5 py-1.5 rounded-full bg-white border border-purple-100 shadow-sm text-[11px] font-extrabold tracking-wide text-[#331B75]">
+        DEVELOPER: Felix Aiquipa - CENTROS EXTERNOS
+      </div>
+    </div>
+  </footer>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-full shadow-xl text-sm font-bold flex items-center gap-2 z-50 hidden">
+    <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs">✓</span>
+    <span id="toast-text">¡Copiado!</span>
+  </div>
+
+  <script>
+    const IVA_RATE = 1.21;
+    const IGIC_RATE = 1.07;
+
+    // Retrae el 21% de referencia para obtener la base sin impuesto
+    function toBaseFromIva21(refIva21) {
+      return Number(refIva21) / IVA_RATE;
+    }
+
+    // Aplica el impuesto activo (21% IVA o 7% IGIC) sobre la base
+    function applyActiveTax(base) {
+      const rate = state.taxMode === 'IGIC' ? IGIC_RATE : IVA_RATE;
+      return Number(base) * rate;
+    }
+
+    function getTaxLabel(short = false) {
+      if (state.taxMode === 'IGIC') return short ? 'IGIC' : 'IGIC (7%)';
+      return short ? 'IVA' : 'IVA (21%)';
+    }
+
+    function fmt(val) {
+      return Number(val).toFixed(2).replace('.', ',') + ' €';
+    }
+
+    // Tarifas Pack Digital Pro por Operador de Origen (referencia con IVA 21% -> base retraída / 1.21)
+    const PRO_GROUPS = {
+      orange_movistar: {
+        name: 'Grupo Orange / Movistar',
+        note: '<strong>Pack Digital Pro 1GB (a precio de 600MB):</strong> Considerar este importe si solo le dan Fibra de 600 MB. Sin opción de Alta Nueva.',
+        options: [
+          { lines: 2, label: '2 líneas + Fibra 1GB + Fijo', m3Ref21: 49.61, m4Ref21: 64.41 },
+          { lines: 3, label: '3 líneas + Fibra 1GB + Fijo', m3Ref21: 58.61, m4Ref21: 73.41 },
+          { lines: 4, label: '4 líneas + Fibra 1GB + Fijo', m3Ref21: 67.61, m4Ref21: 82.41 },
+          { lines: 5, label: '5 líneas + Fibra 1GB + Fijo', m3Ref21: 76.62, m4Ref21: 91.42 },
+        ]
+      },
+      vodafone_digi: {
+        name: 'Grupo Vodafone / DIGI',
+        note: '<strong>Pack Digital Pro 1GB (a precio de 600MB):</strong> Considerar este importe si solo le dan Fibra de 600 MB. Sin opción de Alta Nueva.',
+        options: [
+          { lines: 2, label: '2 líneas + Fibra 1GB + Fijo', m3Ref21: 54.45, m4Ref21: 69.25 },
+          { lines: 3, label: '3 líneas + Fibra 1GB + Fijo', m3Ref21: 63.50, m4Ref21: 78.30 },
+          { lines: 4, label: '4 líneas + Fibra 1GB + Fijo', m3Ref21: 72.58, m4Ref21: 87.38 },
+          { lines: 5, label: '5 líneas + Fibra 1GB + Fijo', m3Ref21: 81.65, m4Ref21: 96.45 },
+        ]
+      },
+      otros: {
+        name: 'Otros / MásMóvil',
+        note: '<strong>Referencia con descuento -13 € base:</strong> Considerar este importe si solo le dan Fibra de 600 MB. Sin opción de Alta Nueva.',
+        options: [
+          { lines: 2, label: '2 líneas + Fibra 1GB + Fijo', m3Base: 41.00, m4Ref21: (41.00 * IVA_RATE) + 14.80 },
+          { lines: 3, label: '3 líneas + Fibra 1GB + Fijo', m3Base: 48.44, m4Ref21: (48.44 * IVA_RATE) + 14.80 },
+          { lines: 4, label: '4 líneas + Fibra 1GB + Fijo', m3Base: 55.88, m4Ref21: (55.88 * IVA_RATE) + 14.80 },
+          { lines: 5, label: '5 líneas + Fibra 1GB + Fijo', m3Base: 63.32, m4Ref21: (63.32 * IVA_RATE) + 14.80 },
+        ]
+      }
+    };
+
+    const PRO_ADDONS_REF21 = {
+      multisede: 30.00,
+      linesTo7: 9.00,
+      linesOver7: 16.00,
+    };
+
+    const PRO_SVAS = [
+      { id: 'tv', name: 'TV Yoigo', ref21: 6.00, badge: '<span class="inline-flex items-center px-2 py-0.5 rounded bg-[#6E2380] text-white font-extrabold text-[10px]">TV YOIGO</span>' },
+      { id: 'hbo', name: 'HBO Max', ref21: 6.00, badge: '<span class="inline-flex items-center px-2 py-0.5 rounded bg-[#111111] text-white font-black text-[10px] tracking-tight">HBO MAX</span>' },
+      { id: 'disney', name: 'Disney+', ref21: 6.00, badge: '<span class="inline-flex items-center px-2 py-0.5 rounded bg-[#113CCF] text-white font-extrabold text-[10px]">Disney+</span>' },
+      { id: 'prime', name: 'Amazon Prime', ref21: 4.00, badge: '<span class="inline-flex items-center px-2 py-0.5 rounded bg-[#00A8E1] text-white font-extrabold text-[10px]">prime</span>' },
+    ];
+
+    const PART_PACKAGES = {
+      digi: [
+        { id: 'digi_1', label: 'Fibra 600MB + 1 Línea', ref21: 25.00 },
+        { id: 'digi_2', label: 'Fibra 600MB + 2 Líneas', ref21: 31.00 },
+        { id: 'digi_3', label: 'Fibra 600MB + 1 Línea + 1 OTT', ref21: 31.00 },
+      ],
+      otros: [
+        { id: 'otros_1', label: 'Fibra 600MB + 2 Líneas + Yoigo TV + 1 OTT', ref21: 45.00 },
+      ]
+    };
+
+    function createDefaultState() {
+      return {
+        taxMode: 'IVA', // 'IVA' | 'IGIC'
+        segment: 'pro',
+        proGroup: 'orange_movistar',
+        proBaseIndex: 0,
+        proMultiSede: false,
+        proLinesTo7: 0,
+        proLinesOver7: 0,
+        proSvas: [],
+        partOrigin: 'digi',
+        partPkgId: 'digi_1',
+        partSecondLine: false,
+        partLines3to7: 0,
+        partYoigoTV: false,
+        partOttCount: 0,
+        partNetflix: false,
+      };
+    }
+
+    let state = createDefaultState();
+
+    function setTaxMode(mode) {
+      state.taxMode = mode;
+      const btnIva = document.getElementById('tax-iva');
+      const btnIgic = document.getElementById('tax-igic');
+      if (btnIva && btnIgic) {
+        btnIva.className = (mode === 'IVA' ? 'tax-btn-active' : 'tax-btn-inactive') + ' flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-black tracking-wide transition-all cursor-pointer';
+        btnIgic.className = (mode === 'IGIC' ? 'tax-btn-active' : 'tax-btn-inactive') + ' flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-black tracking-wide transition-all cursor-pointer';
+      }
+      updateUI();
+    }
+
+    function setSegment(seg) {
+      state.segment = seg;
+      const tabPro = document.getElementById('tab-pro');
+      const tabPart = document.getElementById('tab-particular');
+      const secPro = document.getElementById('section-pro');
+      const secPart = document.getElementById('section-particular');
+
+      if (seg === 'pro') {
+        tabPro.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-200 bg-white text-[#331B75] shadow-sm cursor-pointer';
+        tabPart.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-200 text-white/90 hover:text-white cursor-pointer';
+        secPro.classList.remove('hidden');
+        secPart.classList.add('hidden');
+      } else {
+        tabPart.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-200 bg-white text-[#331B75] shadow-sm cursor-pointer';
+        tabPro.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-200 text-white/90 hover:text-white cursor-pointer';
+        secPart.classList.remove('hidden');
+        secPro.classList.add('hidden');
+      }
+      updateUI();
+    }
+
+    function setProGroup(groupKey) {
+      state.proGroup = groupKey;
+      ['orange_movistar', 'vodafone_digi', 'otros'].forEach(key => {
+        const btn = document.getElementById('btn-group-' + key);
+        if (!btn) return;
+        btn.className = key === groupKey
+          ? 'card-active text-left p-4 rounded-xl border-2 transition-all duration-150 flex flex-col justify-between cursor-pointer'
+          : 'text-left p-4 rounded-xl border-2 border-slate-200 hover:border-purple-300 bg-white transition-all duration-150 flex flex-col justify-between cursor-pointer';
+      });
+      const note = document.getElementById('pro-group-note');
+      if (note) {
+        note.innerHTML = `
+          <svg class="w-4 h-4 shrink-0 mt-0.5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span>${PRO_GROUPS[groupKey].note}</span>
+        `;
+      }
+      updateUI();
+    }
+
+    function setProBaseIndex(idx) {
+      state.proBaseIndex = idx;
+      updateUI();
+    }
+
+    function toggleProSva(id) {
+      const idx = state.proSvas.indexOf(id);
+      if (idx === -1) state.proSvas.push(id);
+      else state.proSvas.splice(idx, 1);
+      updateUI();
+    }
+
+    function adjustCounter(key, delta) {
+      state[key] = Math.max(0, state[key] + delta);
+      updateUI();
+    }
+
+    function setPartOrigin(origin) {
+      state.partOrigin = origin;
+      state.partPkgId = PART_PACKAGES[origin][0].id;
+      if (origin === 'otros') {
+        state.partSecondLine = false;
+        state.partYoigoTV = false;
+      }
+      document.getElementById('btn-part-digi').className = origin === 'digi'
+        ? 'card-active text-left p-4 rounded-xl border-2 transition-all duration-150 flex items-center justify-between cursor-pointer'
+        : 'text-left p-4 rounded-xl border-2 border-slate-200 hover:border-purple-300 bg-white transition-all duration-150 flex items-center justify-between cursor-pointer';
+      document.getElementById('btn-part-otros').className = origin === 'otros'
+        ? 'card-active text-left p-4 rounded-xl border-2 transition-all duration-150 flex items-center justify-between cursor-pointer'
+        : 'text-left p-4 rounded-xl border-2 border-slate-200 hover:border-purple-300 bg-white transition-all duration-150 flex items-center justify-between cursor-pointer';
+      updateUI();
+    }
+
+    function setPartPkg(pkgId) {
+      state.partPkgId = pkgId;
+      updateUI();
+    }
+
+    function toggleBoolState(key) {
+      state[key] = !state[key];
+      updateUI();
+    }
+
+    function resetCalculator() {
+      const currentTax = state.taxMode;
+      state = createDefaultState();
+      state.taxMode = currentTax;
+      const multi = document.getElementById('pro-multisede');
+      if (multi) multi.checked = false;
+      setSegment('pro');
+      setProGroup('orange_movistar');
+      setPartOrigin('digi');
+      showToast('Cotización reiniciada');
+    }
+
+    function renderTaxLabels() {
+      const tag = getTaxLabel(false);
+      const shortTag = getTaxLabel(true);
+      document.getElementById('header-tax-badge').textContent = tag;
+      document.getElementById('tax-hierarchy-pill').textContent = `CON ${tag} arriba • SIN IMPUESTO abajo`;
+
+      const orangeBase = toBaseFromIva21(PRO_GROUPS.orange_movistar.options[0].m3Ref21);
+      const vodaBase = toBaseFromIva21(PRO_GROUPS.vodafone_digi.options[0].m3Ref21);
+      document.getElementById('preview-orange').textContent = `Desde ${fmt(applyActiveTax(orangeBase))} (1-3m)`;
+      document.getElementById('preview-vodafone').textContent = `Desde ${fmt(applyActiveTax(vodaBase))} (1-3m)`;
+
+      // Adicionales PRO (importes de referencia ya incluyen IVA 21%)
+      const multiBase = toBaseFromIva21(PRO_ADDONS_REF21.multisede);
+      document.getElementById('pro-multisede-tax').innerHTML = `+${fmt(applyActiveTax(multiBase))} <span class="text-[11px] font-bold text-[#FF2A7F]">CON ${shortTag}</span>`;
+      document.getElementById('pro-multisede-base').textContent = `+${fmt(multiBase)} sin impuesto`;
+
+      const lines7Base = toBaseFromIva21(PRO_ADDONS_REF21.linesTo7);
+      document.getElementById('pro-lines7-tax').innerHTML = `+${fmt(applyActiveTax(lines7Base))} <span class="text-[11px] font-bold text-[#FF2A7F]">CON ${shortTag} /lín.</span>`;
+      document.getElementById('pro-lines7-base').textContent = `+${fmt(lines7Base)} sin impuesto por línea`;
+
+      const linesOver7Base = toBaseFromIva21(PRO_ADDONS_REF21.linesOver7);
+      document.getElementById('pro-linesOver7-tax').innerHTML = `+${fmt(applyActiveTax(linesOver7Base))} <span class="text-[11px] font-bold text-[#FF2A7F]">CON ${shortTag} /lín.</span>`;
+      document.getElementById('pro-linesOver7-base').textContent = `+${fmt(linesOver7Base)} sin impuesto por línea`;
+
+      // Badges Particular
+      const digiBase = toBaseFromIva21(25);
+      const otrosBase = toBaseFromIva21(45);
+      document.getElementById('part-digi-badge').textContent = `Desde ${fmt(applyActiveTax(digiBase))}`;
+      document.getElementById('part-otros-badge').textContent = `${fmt(applyActiveTax(otrosBase))}`;
+
+      // Etiquetas resumen
+      document.getElementById('label-pro-m3').textContent = `3 Primeros Meses (CON ${tag})`;
+      document.getElementById('label-pro-m4').textContent = `4to Mes en Adelante (CON ${tag})`;
+      document.getElementById('label-part-total').textContent = `Total Mensual (CON ${tag})`;
+    }
+
+    function renderProSections() {
+      const group = PRO_GROUPS[state.proGroup];
+      const shortTag = getTaxLabel(true);
+      const baseGrid = document.getElementById('pro-base-grid');
+
+      baseGrid.innerHTML = group.options.map((opt, idx) => {
+        const active = state.proBaseIndex === idx;
+        const m3Base = opt.m3Base !== undefined ? opt.m3Base : toBaseFromIva21(opt.m3Ref21);
+        const m4Base = toBaseFromIva21(opt.m4Ref21);
+        const m3Tax = applyActiveTax(m3Base);
+        const m4Tax = applyActiveTax(m4Base);
+
+        return `
+          <button
+            type="button"
+            onclick="setProBaseIndex(${idx})"
+            class="${active ? 'card-active' : 'border-slate-200 hover:border-purple-300 bg-white'} text-left p-4 rounded-xl border-2 transition-all duration-150 cursor-pointer"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-bold text-slate-900 text-sm">${opt.label}</div>
+              <div class="text-right shrink-0">
+                <div class="text-xl font-black text-[#331B75] leading-tight">${fmt(m3Tax)}</div>
+                <div class="text-[10px] font-bold uppercase text-[#FF2A7F]">CON ${shortTag} (1-3m)</div>
+              </div>
+            </div>
+            <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Sin imp.: <strong class="text-slate-700">${fmt(m3Base)}</strong></span>
+              <span>4º mes+: <strong class="text-slate-700">${fmt(m4Tax)}</strong></span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('val-proLinesTo7').textContent = state.proLinesTo7;
+      document.getElementById('val-proLinesOver7').textContent = state.proLinesOver7;
+
+      const svaGrid = document.getElementById('pro-sva-grid');
+      svaGrid.innerHTML = PRO_SVAS.map(sva => {
+        const active = state.proSvas.includes(sva.id);
+        const svaBase = toBaseFromIva21(sva.ref21);
+        const priceTax = applyActiveTax(svaBase);
+        return `
+          <button
+            type="button"
+            onclick="toggleProSva('${sva.id}')"
+            class="${active ? 'card-active' : 'border-slate-200 hover:border-purple-300 bg-white'} p-3.5 rounded-xl border-2 text-center transition-all duration-150 flex flex-col items-center justify-between cursor-pointer"
+          >
+            <div class="mb-1.5">${sva.badge}</div>
+            <div class="font-bold text-xs ${active ? 'text-[#331B75]' : 'text-slate-800'}">${sva.name}</div>
+            <div class="text-base font-black mt-1 ${active ? 'text-[#FF2A7F]' : 'text-[#331B75]'}">+${fmt(priceTax)}</div>
+            <div class="text-[10px] text-slate-500">+${fmt(svaBase)} sin imp.</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderPartSections() {
+      const pkgs = PART_PACKAGES[state.partOrigin];
+      const shortTag = getTaxLabel(true);
+      const baseGrid = document.getElementById('part-base-grid');
+      baseGrid.className = pkgs.length === 1 ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-1 sm:grid-cols-3 gap-3';
+
+      baseGrid.innerHTML = pkgs.map(p => {
+        const active = state.partPkgId === p.id;
+        const base = toBaseFromIva21(p.ref21);
+        const taxVal = applyActiveTax(base);
+        return `
+          <button
+            type="button"
+            onclick="setPartPkg('${p.id}')"
+            class="${active ? 'card-active' : 'border-slate-200 hover:border-purple-300 bg-white'} text-left p-4 rounded-xl border-2 transition-all duration-150 flex flex-col justify-between cursor-pointer"
+          >
+            <div class="font-bold text-sm text-slate-900">${p.label}</div>
+            <div class="mt-2">
+              <div class="text-xl font-black text-[#331B75] leading-tight">${fmt(taxVal)} <span class="text-[10px] font-bold text-[#FF2A7F] uppercase">CON ${shortTag}</span></div>
+              <div class="text-[11px] text-slate-500">Sin imp.: ${fmt(base)} /mes</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const addons = document.getElementById('part-addons-container');
+      let html = '';
+      const rowAddon = (title, baseVal, controlHtml) => {
+        const taxVal = applyActiveTax(baseVal);
+        return `
+          <div class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
+            <div>
+              <div class="font-bold text-slate-900 text-sm">${title}</div>
+              <div class="text-base font-black text-[#331B75] leading-tight mt-0.5">+${fmt(taxVal)} <span class="text-[11px] font-bold text-[#FF2A7F]">CON ${shortTag}</span></div>
+              <div class="text-[11px] text-slate-500">+${fmt(baseVal)} sin imp.</div>
+            </div>
+            ${controlHtml}
+          </div>
+        `;
+      };
+
+      const toggleHtml = (key, checked) => `
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleBoolState('${key}')" class="sr-only peer" />
+          <div class="w-12 h-7 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-[#FF2A7F]"></div>
+        </label>
+      `;
+
+      const counterHtml = (key, val) => `
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="adjustCounter('${key}', -1)" class="w-9 h-9 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-lg hover:bg-slate-100 transition cursor-pointer">-</button>
+          <span class="w-6 text-center font-extrabold text-[#331B75] text-base">${val}</span>
+          <button type="button" onclick="adjustCounter('${key}', 1)" class="w-9 h-9 rounded-lg bg-[#331B75] text-white font-bold text-lg hover:opacity-90 transition cursor-pointer">+</button>
+        </div>
+      `;
+
+      if (state.partOrigin === 'digi') {
+        html += rowAddon('2ª Línea adicional', toBaseFromIva21(6), toggleHtml('partSecondLine', state.partSecondLine));
+      }
+      html += rowAddon('Líneas adicionales (3ª a 7ª)', toBaseFromIva21(9), counterHtml('partLines3to7', state.partLines3to7));
+      if (state.partOrigin === 'digi') {
+        html += rowAddon('Yoigo TV', toBaseFromIva21(6), toggleHtml('partYoigoTV', state.partYoigoTV));
+      }
+      html += rowAddon('Plataforma Digital (OTT)', toBaseFromIva21(6), counterHtml('partOttCount', state.partOttCount));
+      html += rowAddon('Netflix', toBaseFromIva21(8), toggleHtml('partNetflix', state.partNetflix));
+      addons.innerHTML = html;
+    }
+
+    function calculateAndRenderSummary() {
+      const listEl = document.getElementById('summary-items');
+      const subtitleEl = document.getElementById('summary-subtitle');
+      const totalsPro = document.getElementById('totals-pro');
+      const totalsPart = document.getElementById('totals-particular');
+      const taxTag = getTaxLabel(false);
+      const items = [];
+
+      if (state.segment === 'pro') {
+        totalsPro.classList.remove('hidden');
+        totalsPart.classList.add('hidden');
+        const group = PRO_GROUPS[state.proGroup];
+        const opt = group.options[state.proBaseIndex];
+        subtitleEl.textContent = `Pack Digital Pro • ${taxTag}`;
+
+        const multiEl = document.getElementById('pro-multisede');
+        state.proMultiSede = multiEl ? multiEl.checked : false;
+
+        const m3Base = opt.m3Base !== undefined ? opt.m3Base : toBaseFromIva21(opt.m3Ref21);
+        const m4Base = toBaseFromIva21(opt.m4Ref21);
+
+        let addonsBase = 0;
+        items.push({ label: opt.label, val: fmt(applyActiveTax(m3Base)), sub: `${fmt(m3Base)} sin imp.` });
+
+        if (state.proMultiSede) {
+          const b = toBaseFromIva21(PRO_ADDONS_REF21.multisede);
+          addonsBase += b;
+          items.push({ label: 'Fibra 500MB Multi Sede', val: '+' + fmt(applyActiveTax(b)), sub: `+${fmt(b)} sin imp.` });
+        }
+        if (state.proLinesTo7 > 0) {
+          const b = toBaseFromIva21(state.proLinesTo7 * PRO_ADDONS_REF21.linesTo7);
+          addonsBase += b;
+          items.push({ label: `${state.proLinesTo7}× Línea adic. (hasta 7ª)`, val: '+' + fmt(applyActiveTax(b)), sub: `+${fmt(b)} sin imp.` });
+        }
+        if (state.proLinesOver7 > 0) {
+          const b = toBaseFromIva21(state.proLinesOver7 * PRO_ADDONS_REF21.linesOver7);
+          addonsBase += b;
+          items.push({ label: `${state.proLinesOver7}× Línea adic. (>7ª)`, val: '+' + fmt(applyActiveTax(b)), sub: `+${fmt(b)} sin imp.` });
+        }
+        state.proSvas.forEach(svaId => {
+          const sva = PRO_SVAS.find(s => s.id === svaId);
+          if (sva) {
+            const b = toBaseFromIva21(sva.ref21);
+            addonsBase += b;
+            items.push({ label: sva.name, val: '+' + fmt(applyActiveTax(b)), sub: `+${fmt(b)} sin imp.` });
+          }
+        });
+
+        const totalM3Base = m3Base + addonsBase;
+        const totalM4Base = m4Base + addonsBase;
+
+        document.getElementById('price-pro-m3-tax').textContent = fmt(applyActiveTax(totalM3Base));
+        document.getElementById('price-pro-m3-base').textContent = fmt(totalM3Base);
+        document.getElementById('price-pro-m4-tax').textContent = fmt(applyActiveTax(totalM4Base));
+        document.getElementById('price-pro-m4-base').textContent = fmt(totalM4Base);
+      } else {
+        totalsPro.classList.add('hidden');
+        totalsPart.classList.remove('hidden');
+        subtitleEl.textContent = `Oferta Particular • ${taxTag}`;
+
+        const pkg = PART_PACKAGES[state.partOrigin].find(p => p.id === state.partPkgId) || PART_PACKAGES[state.partOrigin][0];
+        let totalBase = toBaseFromIva21(pkg.ref21);
+        items.push({ label: pkg.label, val: fmt(applyActiveTax(totalBase)), sub: `${fmt(totalBase)} sin imp.` });
+
+        if (state.partOrigin === 'digi' && state.partSecondLine) {
+          const b = toBaseFromIva21(6);
+          totalBase += b;
+          items.push({ label: '2ª Línea adicional', val: '+' + fmt(applyActiveTax(b)), sub: `+${fmt(b)} sin imp.` });
+        }
+        if (state.partLines3to7 > 0) {
+          const b = toBaseFromIva21(state.partLines3to7 * 9);
+          totalBase += b;
+          items.push({ label: `${state.partLines3to7}× Línea adic. (3ª-7ª)`, val: '+' + fmt(applyActiveTax(b)), sub: `+${fmt(b)} sin imp.` });
+        }
+        if (state.partOrigin === 'digi' && state.partYoigoTV) {
+          const b = toBaseFromIva21(6);
+          totalBase += b;
+          items.push({ label: 'Yoigo TV', val: '+' + fmt(applyActiveTax(b)), sub: `+${fmt(b)} sin imp.` });
+        }
+        if (state.partOttCount > 0) {
+          const b = toBaseFromIva21(state.partOttCount * 6);
+          totalBase += b;
+          items.push({ label: `${state.partOttCount}× OTT`, val: '+' + fmt(applyActiveTax(b)), sub: `+${fmt(b)} sin imp.` });
+        }
+        if (state.partNetflix) {
+          const b = toBaseFromIva21(8);
+          totalBase += b;
+          items.push({ label: 'Netflix', val: '+' + fmt(applyActiveTax(b)), sub: `+${fmt(b)} sin imp.` });
+        }
+
+        document.getElementById('price-part-tax').textContent = fmt(applyActiveTax(totalBase));
+        document.getElementById('price-part-base').textContent = fmt(totalBase);
+      }
+
+      listEl.innerHTML = items.map(i => `
+        <li class="flex items-start justify-between gap-3">
+          <span class="text-slate-600">${i.label}</span>
+          <div class="text-right shrink-0">
+            <div class="font-extrabold text-slate-900">${i.val}</div>
+            <div class="text-[10px] text-slate-400 font-medium">${i.sub}</div>
+          </div>
+        </li>
+      `).join('');
+    }
+
+    function updateUI() {
+      renderTaxLabels();
+      renderProSections();
+      renderPartSections();
+      calculateAndRenderSummary();
+    }
+
+    function copyWhatsApp() {
+      const taxTag = getTaxLabel(false);
+      let msg = '';
+
+      if (state.segment === 'pro') {
+        const group = PRO_GROUPS[state.proGroup];
+        const opt = group.options[state.proBaseIndex];
+        msg += `✨ *PRESUPUESTO YOIGO - PACK DIGITAL PRO (${taxTag})*\n`;
+        msg += `━━━━━━━━━━━━━━━━━━\n`;
+        msg += `🔄 *Operador origen:* ${group.name}\n`;
+        msg += `📦 *Base:* ${opt.label}\n`;
+        msg += `ℹ️ _Considerar este importe si solo le dan Fibra de 600 MB._\n`;
+        if (state.proMultiSede) {
+          const multiBase = toBaseFromIva21(PRO_ADDONS_REF21.multisede);
+          msg += `➕ Fibra 500MB Multi Sede (+${fmt(applyActiveTax(multiBase))} ${taxTag} / +${fmt(multiBase)} sin imp.)\n`;
+        }
+        if (state.proLinesTo7 > 0) {
+          const b = toBaseFromIva21(state.proLinesTo7 * PRO_ADDONS_REF21.linesTo7);
+          msg += `➕ ${state.proLinesTo7}× Línea adic. hasta 7ª (+${fmt(applyActiveTax(b))} ${taxTag})\n`;
+        }
+        if (state.proLinesOver7 > 0) {
+          const b = toBaseFromIva21(state.proLinesOver7 * PRO_ADDONS_REF21.linesOver7);
+          msg += `➕ ${state.proLinesOver7}× Línea adic. >7ª (+${fmt(applyActiveTax(b))} ${taxTag})\n`;
+        }
+        state.proSvas.forEach(svaId => {
+          const sva = PRO_SVAS.find(s => s.id === svaId);
+          if (sva) {
+            const b = toBaseFromIva21(sva.ref21);
+            msg += `🎬 ${sva.name} (+${fmt(applyActiveTax(b))} ${taxTag})\n`;
+          }
+        });
+        msg += `━━━━━━━━━━━━━━━━━━\n`;
+        msg += `💰 *3 Primeros Meses (${taxTag}):* ${document.getElementById('price-pro-m3-tax').textContent}/mes\n`;
+        msg += `   _(Sin impuesto: ${document.getElementById('price-pro-m3-base').textContent}/mes)_\n`;
+        msg += `📅 *4to Mes en Adelante (${taxTag}):* ${document.getElementById('price-pro-m4-tax').textContent}/mes\n`;
+        msg += `   _(Sin impuesto: ${document.getElementById('price-pro-m4-base').textContent}/mes)_\n`;
+      } else {
+        const pkg = PART_PACKAGES[state.partOrigin].find(p => p.id === state.partPkgId) || PART_PACKAGES[state.partOrigin][0];
+        msg += `✨ *PRESUPUESTO YOIGO - OFERTA PARTICULAR (${taxTag})*\n`;
+        msg += `━━━━━━━━━━━━━━━━━━\n`;
+        msg += `📦 *Base:* ${pkg.label}\n`;
+        msg += `━━━━━━━━━━━━━━━━━━\n`;
+        msg += `💰 *Total Mensual (${taxTag}):* ${document.getElementById('price-part-tax').textContent}/mes\n`;
+        msg += `   _(Sin impuesto: ${document.getElementById('price-part-base').textContent}/mes)_\n`;
+      }
+
+      const textarea = document.createElement('textarea');
+      textarea.value = msg;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(`¡Presupuesto (${taxTag}) copiado para WhatsApp!`);
+      } catch (e) {
+        showToast('No se pudo copiar automáticamente');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = text;
+      toast.classList.remove('hidden');
+      toast.classList.add('toast-animate');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    document.addEventListener('DOMContentLoaded', updateUI);
+  </script>
 </body>
 </html>
